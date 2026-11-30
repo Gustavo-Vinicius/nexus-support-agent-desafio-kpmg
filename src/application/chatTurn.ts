@@ -47,10 +47,9 @@ export function extractTurnSideData(messages: readonly BaseMessage[]): TurnSideD
       for (const call of ai.tool_calls ?? []) {
         toolCalls.push({
           name: call.name,
-          args:
-            call.args && typeof call.args === "object"
-              ? (call.args as Record<string, unknown>)
-              : undefined,
+          ...(call.args && typeof call.args === "object"
+            ? { args: call.args as Record<string, unknown> }
+            : {}),
         });
       }
       continue;
@@ -120,9 +119,10 @@ function asOrder(value: unknown): Order | null {
     estimatedDelivery: o.estimatedDelivery,
     total: o.total,
     canCancel: o.canCancel,
-    items: Array.isArray(o.items) ? (o.items as Order["items"]) : undefined,
-    cancellationRequestedAt:
-      typeof o.cancellationRequestedAt === "string" ? o.cancellationRequestedAt : undefined,
+    ...(Array.isArray(o.items) ? { items: o.items as Order["items"] } : {}),
+    ...(typeof o.cancellationRequestedAt === "string"
+      ? { cancellationRequestedAt: o.cancellationRequestedAt }
+      : {}),
   };
 }
 
@@ -150,7 +150,7 @@ function asCitations(value: unknown): ChatCitation[] {
     if (typeof c.source !== "string" || !c.source) continue;
     out.push({
       source: c.source,
-      title: typeof c.title === "string" ? c.title : undefined,
+      ...(typeof c.title === "string" ? { title: c.title } : {}),
     });
   }
   return out;
