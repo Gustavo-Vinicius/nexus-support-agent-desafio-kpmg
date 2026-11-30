@@ -4,7 +4,6 @@ export type OrderStatus =
   | "shipped"
   | "delayed"
   | "delivered"
-  | "cancelled"
   | "canceled"
   | "returned"
   | "pending_payment";

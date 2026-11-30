@@ -12,7 +12,7 @@ describe("CancellationService", () => {
 
     const result = service.requestCancellation("customer-001", "12345");
 
-    expect(result.status).toBe("cancelled");
+    expect(result.status).toBe("canceled");
     const saved = orders.findById("12345");
     expect(saved?.cancellationRequestedAt).toBe(result.recordedAt);
     expect(saved?.canCancel).toBe(false);

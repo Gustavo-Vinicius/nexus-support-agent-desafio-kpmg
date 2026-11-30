@@ -72,7 +72,7 @@ export function registerOrderRoutes(
             required: ["orderId", "status", "recordedAt"],
             properties: {
               orderId: { type: "string" },
-              status: { type: "string", enum: ["cancelled"] },
+              status: { type: "string", enum: ["canceled"] },
               recordedAt: { type: "string", format: "date-time" },
             },
           },

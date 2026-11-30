@@ -7,7 +7,7 @@
 
 O cancelamento é permitido somente quando o campo `canCancel` do pedido estiver `true`. Em geral isso ocorre enquanto o pedido está em `processing`, `shipped` ou `delayed` e ainda não foi entregue.
 
-Pedidos com status `delivered` ou `cancelled` **não** podem ser cancelados por este canal.
+Pedidos com status `delivered` ou `canceled` **não** podem ser cancelados por este canal.
 
 ## Confirmação obrigatória
 
@@ -19,4 +19,4 @@ O cliente só pode cancelar pedidos do próprio `customerId`. Tentativas envolve
 
 ## Registro
 
-Após confirmação e validação, o sistema registra a solicitação, altera o status para `cancelled` e define `canCancel` como `false`.
+Após confirmação e validação, o sistema registra a solicitação, altera o status para `canceled` e define `canCancel` como `false`.
