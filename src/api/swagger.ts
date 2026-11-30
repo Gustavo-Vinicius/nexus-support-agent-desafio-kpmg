@@ -50,6 +50,7 @@ export const errorSchema = {
     error: { type: "string" },
     message: { type: "string" },
     details: { type: "object", additionalProperties: true },
+    correlationId: { type: "string" },
   },
   required: ["error"],
 } as const;

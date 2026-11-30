@@ -11,6 +11,8 @@ export function createLlmProvider(mode: LlmMode = "mock") {
     return new ChatOpenAI({
       model: "gpt-4o-mini",
       temperature: 0,
+      timeout: 20_000,
+      maxRetries: 2,
     });
   }
 

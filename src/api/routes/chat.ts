@@ -37,10 +37,18 @@ export function registerChatRoutes(app: FastifyInstance, chatService: ChatServic
         response: {
           200: {
             type: "object",
-            required: ["reply", "threadId", "orders", "citations", "toolCalls"],
+            required: [
+              "reply",
+              "threadId",
+              "orders",
+              "citations",
+              "toolCalls",
+              "correlationId",
+            ],
             properties: {
               reply: { type: "string" },
               threadId: { type: "string", examples: ["customer-001:s1"] },
+              correlationId: { type: "string" },
               orders: {
                 type: "array",
                 description:
@@ -90,16 +98,23 @@ export function registerChatRoutes(app: FastifyInstance, chatService: ChatServic
       attachValidation: true,
     },
     async (request, reply) => {
+      const correlationId = request.id;
+
       if (request.validationError) {
         return reply.code(400).send({
           error: "invalid_body",
           message: request.validationError.message,
+          correlationId,
         });
       }
 
       const parsed = chatBodySchema.safeParse(request.body);
       if (!parsed.success) {
-        return reply.code(400).send({ error: "invalid_body", details: parsed.error.flatten() });
+        return reply.code(400).send({
+          error: "invalid_body",
+          details: parsed.error.flatten(),
+          correlationId,
+        });
       }
 
       try {
@@ -111,17 +126,21 @@ export function registerChatRoutes(app: FastifyInstance, chatService: ChatServic
             ? { confirm: parsed.data.confirm }
             : {}),
         });
-        return reply.send(result);
+        return reply.send({ ...result, correlationId });
       } catch (error) {
         const appError =
           error instanceof ChatApplicationError ? error : classifyChatFailure(error);
 
-        request.log.warn({ err: error, code: appError.code }, "chat_failed");
+        request.log.warn(
+          { err: error, code: appError.code, correlationId },
+          "chat_failed",
+        );
 
         const status = appError.httpStatus as 400 | 500 | 502 | 503;
         return reply.code(status).send({
           error: appError.code,
           message: appError.exposeMessage,
+          correlationId,
         });
       }
     },

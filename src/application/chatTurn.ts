@@ -1,5 +1,5 @@
 import type { AIMessage, BaseMessage } from "@langchain/core/messages";
-import type { Order } from "../domain/types.js";
+import type { Order, OrderItem } from "../domain/types.js";
 
 export interface ChatCitation {
   source: string;
@@ -119,7 +119,7 @@ function asOrder(value: unknown): Order | null {
     estimatedDelivery: o.estimatedDelivery,
     total: o.total,
     canCancel: o.canCancel,
-    ...(Array.isArray(o.items) ? { items: o.items as Order["items"] } : {}),
+    ...(Array.isArray(o.items) ? { items: o.items as OrderItem[] } : {}),
     ...(typeof o.cancellationRequestedAt === "string"
       ? { cancellationRequestedAt: o.cancellationRequestedAt }
       : {}),

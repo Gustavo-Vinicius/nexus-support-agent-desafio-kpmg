@@ -41,10 +41,17 @@ describe("POST /chat — erros estruturados", () => {
     });
 
     expect(res.statusCode).toBe(503);
-    const body = res.json() as { error: string; message: string; reply?: string };
+    const body = res.json() as {
+      error: string;
+      message: string;
+      reply?: string;
+      correlationId?: string;
+    };
     expect(body.error).toBe("llm_unavailable");
     expect(body.message.toLowerCase()).toMatch(/modelo|linguagem|inventado/);
     expect(body.reply).toBeUndefined();
+    expect(typeof body.correlationId).toBe("string");
+    expect(body.correlationId!.length).toBeGreaterThan(0);
   });
 
   it("ainda valida body inválido com 400", async () => {
@@ -58,6 +65,9 @@ describe("POST /chat — erros estruturados", () => {
       payload: { sessionId: "err-2" },
     });
     expect(res.statusCode).toBe(400);
-    expect((res.json() as { error: string }).error).toBe("invalid_body");
+    const body = res.json() as { error: string; correlationId?: string };
+    expect(body.error).toBe("invalid_body");
+    expect(typeof body.correlationId).toBe("string");
+    expect(body.correlationId!.length).toBeGreaterThan(0);
   });
 });
