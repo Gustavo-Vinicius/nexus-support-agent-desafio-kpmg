@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../../src/app.js";
 import { createServices } from "../../src/composition.js";
 import type { Order } from "../../src/domain/types.js";
+import { fixtureOrderIdsFor } from "../helpers/fixtureOrders.js";
 
 type ChatBody = {
   reply: string;
@@ -53,9 +54,10 @@ describe("POST /chat — side data escopada ao turno", () => {
   });
 
   it("(b) liste meus pedidos devolve só pedidos do customer-001", async () => {
+    const expectedIds = fixtureOrderIdsFor("customer-001");
     const { status, body } = await chat("scope-b", "liste pra mim os pedidos");
     expect(status).toBe(200);
-    expect(body.orders.map((o) => o.id).sort()).toEqual(["12345", "12346"]);
+    expect(body.orders.map((o) => o.id).sort()).toEqual(expectedIds);
     expect(body.orders.every((o) => o.customerId === "customer-001")).toBe(true);
     expect(body.orders.map((o) => o.id)).not.toContain("99999");
     expect(body.toolCalls.map((t) => t.name)).toContain("list_orders");
@@ -63,6 +65,7 @@ describe("POST /chat — side data escopada ao turno", () => {
 
   it("(c) citations e toolCalls não acumulam entre turnos", async () => {
     const sessionId = "scope-c";
+    const expectedIds = fixtureOrderIdsFor("customer-001");
     const first = await chat(sessionId, "Qual o status do pedido 12345?");
     expect(first.body.toolCalls.map((t) => t.name)).toEqual(["get_order"]);
     expect(first.body.citations).toEqual([]);
@@ -77,6 +80,6 @@ describe("POST /chat — side data escopada ao turno", () => {
     const third = await chat(sessionId, "liste meus pedidos");
     expect(third.body.toolCalls.map((t) => t.name)).toEqual(["list_orders"]);
     expect(third.body.citations).toEqual([]);
-    expect(third.body.orders.map((o) => o.id).sort()).toEqual(["12345", "12346"]);
+    expect(third.body.orders.map((o) => o.id).sort()).toEqual(expectedIds);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OrderAccessDeniedError, OrderService } from "../../src/domain/orderService.js";
 import { createInMemoryOrdersRepository } from "../../src/infra/orders/ordersRepository.js";
+import { fixtureOrderIdsFor } from "../helpers/fixtureOrders.js";
 
 describe("OrderService", () => {
   const orders = createInMemoryOrdersRepository();
@@ -21,8 +22,11 @@ describe("OrderService", () => {
 
   it("lista só pedidos do customer autenticado", () => {
     const mine = service.listMyOrders("customer-001");
-    expect(mine.map((o) => o.id).sort()).toEqual(["12345", "12346"]);
-    expect(service.listMyOrders("customer-002").map((o) => o.id)).toEqual(["99999"]);
+    expect(mine.map((o) => o.id).sort()).toEqual(fixtureOrderIdsFor("customer-001"));
+    expect(service.listMyOrders("customer-002").map((o) => o.id).sort()).toEqual(
+      fixtureOrderIdsFor("customer-002"),
+    );
+    expect(mine.every((o) => o.customerId === "customer-001")).toBe(true);
+    expect(mine.map((o) => o.id)).not.toContain("99999");
   });
 });
-
