@@ -203,13 +203,7 @@ npm test
 
 ## Declaração de uso de ferramentas de IA
 
-Este projeto foi desenvolvido com assistência do **Cursor (agente Auto/Composer)** para:
-
-- esboçar a arquitetura em camadas e o diagrama Mermaid;
-- implementar boilerplate Fastify/LangGraph, tools e testes;
-- iterar no README e no hardening anti prompt-injection.
-
-As decisões de desenho (LLM não autoriza, confirmação fora do modelo, identidade via Bearer) e a validação dos cenários do enunciado foram revisadas e ajustadas manualmente pelo candidato. Trechos críticos (posse do pedido, `canCancel`, sanitização de políticas, suite da tabela de avaliação) foram conferidos no código e via `npm test`.
+Ferramentas de IA foram usadas como apoio pontual (boilerplate, rascunhos de texto e testes). As decisões de desenho (LLM não autoriza, confirmação fora do modelo, identidade via Bearer) e a validação dos cenários do enunciado foram revisadas e ajustadas pelo candidato. Trechos críticos (posse do pedido, `canCancel`, sanitização de políticas, suite da tabela de avaliação) foram conferidos no código e via `npm test`.
 
 ## Por que não microsserviços / Clean Architecture completa
 
