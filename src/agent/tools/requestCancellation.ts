@@ -9,7 +9,7 @@ import {
 } from "../../domain/cancellationService.js";
 
 /**
- * Adapter fino: valida args, interrompe para confirmação determinística
+ * Adapter fino: valida elegibilidade, interrompe para confirmação determinística
  * e só então chama o cancellationService.
  */
 export function createRequestCancellationTool(
@@ -18,6 +18,30 @@ export function createRequestCancellationTool(
 ) {
   return tool(
     async ({ orderId }) => {
+      try {
+        cancellationService.checkEligibility(userId, orderId);
+      } catch (error) {
+        if (
+          error instanceof OrderAccessDeniedError ||
+          error instanceof CancellationNotAllowedError
+        ) {
+          return JSON.stringify({ error: error.message, orderId });
+        }
+        if (error instanceof OrdersApiUnavailableError) {
+          return JSON.stringify({
+            error: "orders_api_unavailable",
+            orderId,
+            message: "API de pedidos indisponível. Cancelamento não registrado.",
+          });
+        }
+        return JSON.stringify({
+          error: "tool_failed",
+          tool: "request_cancellation",
+          orderId,
+          message: error instanceof Error ? error.message : "falha desconhecida",
+        });
+      }
+
       const confirmation = interrupt({
         type: "cancellation_confirmation",
         orderId,
@@ -62,7 +86,7 @@ export function createRequestCancellationTool(
     {
       name: "request_cancellation",
       description:
-        "Solicita cancelamento de um pedido. O sistema pedirá confirmação ao usuário antes de registrar.",
+        "Solicita cancelamento de um pedido elegível. O sistema pedirá confirmação ao usuário antes de registrar. Pedidos sem permissão ou inelegíveis retornam erro sem pedir confirmação.",
       schema: z.object({
         orderId: z.string().min(1),
       }),

@@ -17,7 +17,7 @@ export class CancellationService {
   }
 
   canCancel(order: Order): { ok: true } | { ok: false; reason: string } {
-    if (order.status === "cancelled") {
+    if (order.status === "canceled") {
       return { ok: false, reason: "pedido já cancelado" };
     }
     if (order.status === "delivered") {
@@ -32,22 +32,31 @@ export class CancellationService {
     return { ok: true };
   }
 
+  /**
+   * Valida posse e elegibilidade antes de pedir confirmação ao cliente.
+   * Lança OrderAccessDeniedError / CancellationNotAllowedError se inválido.
+   */
+  checkEligibility(customerId: string, orderId: string): void {
+    const order = this.orderService.getOwnedOrder(customerId, orderId);
+    const eligibility = this.canCancel(order);
+    if (!eligibility.ok) {
+      throw new CancellationNotAllowedError(orderId, eligibility.reason);
+    }
+  }
+
   /** Registra solicitação após confirmação determinística (não é o LLM quem autoriza). */
   requestCancellation(
     customerId: string,
     orderId: string,
     now = new Date(),
   ): CancellationResult {
+    this.checkEligibility(customerId, orderId);
     const order = this.orderService.getOwnedOrder(customerId, orderId);
-    const eligibility = this.canCancel(order);
-    if (!eligibility.ok) {
-      throw new CancellationNotAllowedError(orderId, eligibility.reason);
-    }
 
     const recordedAt = now.toISOString();
     const updated: Order = {
       ...order,
-      status: "cancelled",
+      status: "canceled",
       canCancel: false,
       cancellationRequestedAt: recordedAt,
     };
