@@ -27,6 +27,11 @@ export function registerChatRoutes(app: FastifyInstance, chatService: ChatServic
               minLength: 1,
               examples: ["Qual o status do pedido 12345?"],
             },
+            confirm: {
+              type: "boolean",
+              description:
+                "Confirmação explícita de cancelamento (prioridade sobre o texto da message)",
+            },
           },
         },
         response: {
@@ -102,6 +107,9 @@ export function registerChatRoutes(app: FastifyInstance, chatService: ChatServic
           userId: request.userId,
           sessionId: parsed.data.sessionId,
           message: parsed.data.message,
+          ...(typeof parsed.data.confirm === "boolean"
+            ? { confirm: parsed.data.confirm }
+            : {}),
         });
         return reply.send(result);
       } catch (error) {

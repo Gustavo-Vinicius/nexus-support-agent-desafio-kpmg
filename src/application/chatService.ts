@@ -12,14 +12,16 @@ import {
   type ChatToolCall,
 } from "./chatTurn.js";
 
-/** Evita que "s"/"n" isolados casem o início de "só"/"nunca" (ó/ã não são \w em JS). */
-const CONFIRM_YES = /^(sim|yes|confirmo|confirmar)\b|^[sy]$/i;
-const CONFIRM_NO = /^(n[aã]o|no|cancelar)\b|^n$/i;
+/** Mensagem inteira: sim/confirmo/não (pontuação final opcional). */
+const CONFIRM_YES = /^(sim|yes|confirmo)[.!?]*$/i;
+const CONFIRM_NO = /^(n[aã]o|no)[.!?]*$/i;
 
 export interface ChatInput {
   userId: string;
   sessionId: string;
   message: string;
+  /** Se presente, tem prioridade sobre o texto da mensagem. */
+  confirm?: boolean;
 }
 
 export interface ChatResult {
@@ -54,7 +56,7 @@ export class ChatService {
     try {
       const pending = await this.readPendingConfirmation(agent, config);
       if (pending) {
-        const decision = parseConfirmation(input.message);
+        const decision = resolveConfirmation(input);
         if (decision === null) {
           return {
             reply: pending.message,
@@ -106,6 +108,16 @@ export class ChatService {
       return null;
     }
   }
+}
+
+export function resolveConfirmation(input: {
+  message: string;
+  confirm?: boolean;
+}): boolean | null {
+  if (typeof input.confirm === "boolean") {
+    return input.confirm;
+  }
+  return parseConfirmation(input.message);
 }
 
 function parseConfirmation(message: string): boolean | null {

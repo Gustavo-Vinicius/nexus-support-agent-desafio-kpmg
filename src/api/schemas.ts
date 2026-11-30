@@ -3,6 +3,8 @@ import { z } from "zod";
 export const chatBodySchema = z.object({
   sessionId: z.string().min(1),
   message: z.string().min(1),
+  /** Prioridade sobre o texto ao responder confirmação de cancelamento. */
+  confirm: z.boolean().optional(),
 });
 
 export type ChatBody = z.infer<typeof chatBodySchema>;
